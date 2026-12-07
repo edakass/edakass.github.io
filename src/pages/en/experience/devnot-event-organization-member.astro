@@ -1,0 +1,16 @@
+---
+import { optimizedPhoto } from '../../../data/optimized-photo';
+import EnlargeablePhoto from '../../../components/EnlargeablePhoto.astro';
+import DetailIntro from '../../../components/DetailIntro.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {getEntry, getCollection} from 'astro:content';
+const event = await getEntry('activities', 'devnote');
+const experience = await getEntry('additional', 'devnot-event-organization-member');
+const events = (await getCollection('activities', ({data}) => data.organizerRef?.id === 'devnot' && (!data.draft || import.meta.env.DEV))).sort((a,b)=>(b.data.date?.getTime() ?? 0)-(a.data.date?.getTime() ?? 0));
+const images: Record<string, string> = {
+  'mobil-yazilim-2025': await optimizedPhoto((await import('../../../assets-web/activities/devnot/mobil-2025-ekip.webp')).default),
+  'dotnet-konferansi-2025': await optimizedPhoto((await import('../../../assets-web/activities/devnot/dotnet-ekip.webp')).default),
+};
+const visible = event && (!event.data.draft || import.meta.env.DEV) ? event : undefined;
+---
+<BaseLayout title="Devnot" description="Devnot event organization experience." lang="en"><article class="wrap detail devnot-experience">{visible && <><DetailIntro title="Devnot" summary={experience?.data.summaryEn} items={[{label:"Role",value:"Organization team member",icon:"role"},{label:"Organization",value:"Devnot",icon:"organization"},{label:"Location",value:"Istanbul, Türkiye",icon:"location"},{label:"Date",value:"2024–2025",icon:"date"}]}/><section class="related-activities"><div class="profile-list"><article class="profile-entry devnot-event"><h3>Developer Summit 2024</h3><p class="devnot-event-date">12 October 2024</p><section class="linkedin-post experience-linkedin-post devnot-linkedin-post"><iframe src={`https://www.linkedin.com/embed/feed/update/urn:li:${visible.data.linkedinPostType}:${visible.data.linkedinActivityId}`} title="Developer Summit 2024 LinkedIn post" loading="lazy" allowfullscreen></iframe><p class="linkedin-fallback"><a href="https://lnkd.in/p/d9X22cRh">Open post on LinkedIn ↗</a></p></section></article>{events.filter(item=>item.id!=='devnote').sort((a,b)=>['mobil-yazilim-2025','dotnet-konferansi-2025'].indexOf(a.id)-['mobil-yazilim-2025','dotnet-konferansi-2025'].indexOf(b.id)).map(item=><article class="profile-entry devnot-event"><h3>{item.id === "mobil-yazilim-2025" ? "Mobile Software Conference 2025" : item.id === "dotnet-konferansi-2025" ? "Dotnet Conference 2025" : item.data.title}</h3><p class="devnot-event-date">{item.data.date ? item.data.date.toLocaleDateString("en-GB",{dateStyle:"long",timeZone:"UTC"}) : "2024"}</p>{images[item.id] && <EnlargeablePhoto src={images[item.id]} alt={`${item.data.title} organization team`} lang="en"/>}</article>)}</div></section></>}</article></BaseLayout>

@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AcademicCard from '../../components/AcademicCard.astro';
+import {getCollection} from 'astro:content';
+const all=(await getCollection('projects',({id,data})=>id!=='example-project' && !data.erasmus && data.locale==='tr' && (!data.draft || import.meta.env.DEV))).sort((a,b)=>(b.data.year ?? b.data.date?.getUTCFullYear() ?? 0)-(a.data.year ?? a.data.date?.getUTCFullYear() ?? 0));
+---
+<BaseLayout title="Projeler" description="Akademik, kişisel ve profesyonel çalışmalar."><div class="wrap detail"><h1>Projeler</h1><p class="detail-lede">Yazılım ve akademik çalışmalarım.</p><div class="academic-grid project-list">{all.map(entry=><div class="project-filter-item"><AcademicCard entry={entry} directLinks={true}/></div>)}</div></div></BaseLayout>

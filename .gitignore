@@ -1,0 +1,44 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+coverage/
+.vscode/
+.idea/
+*.local
+
+# Local originals and unpublished content remain on this computer.
+src/assets/
+public/assets/social/eda-2021.jpg
+public/assets/social/eda.jpg
+/src/content/activities/coderetreat.md
+/src/content/activities/definex.md
+/src/content/books/ay-batti.md
+/src/content/books/aya-gidelim.md
+/src/content/books/butun-ufak-tefek-sikintilarim.md
+/src/content/books/hala-tteokbokki.md
+/src/content/books/head-first-java.md
+/src/content/books/kuzeye-giden-ince-yol.md
+/src/content/books/olmek-istiyorum.md
+/src/content/books/pandoranin-kutusu.md
+/src/content/books/postane-gunlukleri.md
+/src/content/books/reader-at-work-i.md
+/src/content/books/yalniz-kalmak-icin-mukemmel-bir-gun.md
+/src/content/journal/medium-2025.md
+/src/content/journal/ornek-yazi.md
+/src/content/journal/senin-acin-benim-acim.md
+/src/content/journal/yapay-zeka-ve-sanat.md
+/src/content/projects/example-project.md
+/src/content/projects/image-classification-vgg16.md
+
+# Unused placeholder from the old preview.
+public/placeholder.svg
+# Legacy site files remain locally; the Astro build replaces them.
+/index.html
+/assets/social/eda.jpg

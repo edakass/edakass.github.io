@@ -1,0 +1,30 @@
+---
+interface Props { src: string; alt: string; lang?: "tr" | "en" }
+const { src, alt, lang = "tr" } = Astro.props;
+---
+<figure class="devnot-inline-photo enlargeable-photo">
+  <button type="button" class="photo-open" aria-label={lang === "en" ? `Enlarge: ${alt}` : `Görseli büyüt: ${alt}`}><img src={src} alt={alt} loading="lazy" /></button>
+  <dialog class="photo-dialog" aria-label={lang === "en" ? "Photo viewer" : "Fotoğraf görüntüleyici"}>
+    <button type="button" class="photo-close" aria-label={lang === "en" ? "Close" : "Kapat"}>✕</button>
+    <img src={src} alt={alt} />
+  </dialog>
+  <script>
+    document.querySelectorAll<HTMLElement>(".enlargeable-photo").forEach(figure => {
+      const dialog = figure.querySelector<HTMLDialogElement>(".photo-dialog");
+      const open = figure.querySelector<HTMLButtonElement>(".photo-open");
+      if (!dialog || !open) return;
+      open.addEventListener("click", () => dialog.showModal());
+      dialog.querySelector(".photo-close")?.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener("close", () => open.focus());
+    });
+  </script>
+</figure>
+<style>
+  .photo-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .photo-open img { display: block; width: 100%; }
+  .photo-dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 3.5rem 1rem 1rem; border: 0; background: rgba(20, 17, 27, .94); overflow: auto; }
+  .photo-dialog::backdrop { background: rgba(20, 17, 27, .8); }
+  .photo-dialog img { display: block; max-width: 100%; max-height: calc(100dvh - 5rem); width: auto; height: auto; margin: auto; object-fit: contain; }
+  .photo-close { position: absolute; top: 1rem; right: 1rem; color: white; background: transparent; border: 1px solid #ccc; border-radius: .4rem; padding: .4rem .7rem; cursor: pointer; }
+</style>

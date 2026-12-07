@@ -1,0 +1,11 @@
+---
+import WebsiteIcon from './WebsiteIcon.astro';
+import GitHubIcon from './GitHubIcon.astro';
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'projects'>; directLinks?: boolean }
+const {entry, directLinks = false}=Astro.props; const d=entry.data;
+const github = d.links.find(link => /^https:\/\/(www\.)?github\.com\//i.test(link.url));
+const isWallet = ['digital-wallet', 'tasvir-ai-studio', 'hopeful-side'].includes(entry.id);
+const projectUrl = directLinks ? (github?.url ?? d.links[0]?.url ?? `/projects/${entry.id}/`) : isWallet ? d.links[0].url : `/projects/${entry.id}/`;
+---
+<article class="academic-card">{d.cover && entry.id !== 'abaqus-cae' && <a class="academic-cover" href={projectUrl} aria-label={`${d.title} detaylarını incele`}><img src={d.cover.src} alt={d.cover.alt} loading="lazy"/></a>}<div class="academic-copy">{!directLinks && <p class="project-category">{d.category === "Coursework" ? "Eğitim" : d.category === "Product" ? "Ürünler" : d.category === "Personal" ? "Bireysel Projeler" : d.category || "Proje"}</p>}<h3><a href={projectUrl}>{d.title}{(directLinks ? !!github : ['digital-wallet', 'tasvir-ai-studio'].includes(entry.id)) && <GitHubIcon />}{entry.id === 'hopeful-side' && <WebsiteIcon />}</a></h3><p>{d.summary}</p>{d.technologies.length > 0 && <p class="academic-tags">{d.technologies.join(' · ')}</p>}<div class="academic-actions">{!directLinks && <>{!isWallet && <a href={projectUrl}>Detayları incele ↗</a>}{d.links.map(link=><a href={link.url}>{link.label} ↗</a>)}</>}</div></div></article>

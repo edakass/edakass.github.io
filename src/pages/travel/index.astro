@@ -1,0 +1,6 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {getCollection} from 'astro:content';
+const places=await getCollection('travel',({data})=>data.locale==='tr' && data.kind==='country' && (!data.draft||import.meta.env.DEV));
+---
+<BaseLayout title="Seyahatler" description="Şehirler, yolculuklar ve anılar."><div class="wrap detail"><h1>Seyahatlerim</h1><p class="detail-lede">Farklı şehirleri, deneyimleri ve yol boyunca biriken hikâyeleri saklamak için bir alan.</p><section class="section"><div class="section-heading"><div><h2>Ülkeler</h2></div></div><div class="chapter-grid">{places.map(place=><a class="chapter" href={`/travel/${place.data.country}/`}><h3>{place.data.title} ↗</h3><p>{place.data.summary}</p></a>)}</div></section></div></BaseLayout>

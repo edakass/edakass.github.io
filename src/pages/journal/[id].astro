@@ -1,0 +1,8 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../../components/Gallery.astro';
+export async function getStaticPaths(){const posts=await getCollection('journal',({data})=>data.locale==='tr' && !data.externalUrl && (!data.draft || import.meta.env.DEV));return posts.map(entry=>({params:{id:entry.id},props:{entry}}));}
+const {entry}=Astro.props;const d=entry.data;const {Content}=await render(entry);
+---
+<BaseLayout title={d.title} description={d.summary}><article class="wrap detail"><a class="back" href="/blog/">← Günlüğe dön</a><p class="kicker">GÜNLÜK / {d.category}</p><h1>{d.title}</h1><p class="detail-lede">{d.summary}</p>{d.writtenDate && <p>Yazım: {d.writtenDate.toLocaleDateString('tr-TR',{dateStyle:'long',timeZone:'UTC'})}</p>}{d.date && <p>Yayın: {d.date.toLocaleDateString('tr-TR',{dateStyle:'long',timeZone:'UTC'})}</p>}{d.updatedDate && <p>Güncelleme: {d.updatedDate.toLocaleDateString('tr-TR',{dateStyle:'long',timeZone:'UTC'})}</p>}{d.tags.length>0 && <p class="kicker">{d.tags.join(' · ')}</p>}{d.cover && <figure class="cover-image"><img src={d.cover.src} alt={d.cover.alt}/>{d.cover.caption && <figcaption>{d.cover.caption}</figcaption>}</figure>}<div class="article-grid"><div class="prose"><Content />{d.todaysNote && <section class="today-note"><h2>Bugünden bir not</h2><p class="preserve">{d.todaysNote}</p></section>}</div></div><Gallery photos={d.gallery}/>{d.albums.filter(album=>album.photos.length>0).map(album=><Gallery photos={album.photos} title={album.title}/>)}</article></BaseLayout>

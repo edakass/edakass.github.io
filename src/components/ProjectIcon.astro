@@ -1,0 +1,5 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+{ id === 'hopeful-side' ? <span class="project-icon project-icon-hopeful"><img src="/assets/project-icons/hopeful-side.png" alt="" loading="lazy"/></span> : id === 'tasvir-ai-studio' ? <span class="project-icon project-icon-tasvir"><img src="/assets/project-icons/tasvir.svg" alt="" loading="lazy"/></span> : id === 'digital-wallet' ? <span class="project-icon project-icon-wallet" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 15.5 36 11a3 3 0 0 1 3.5 3v4H8z" fill="#bf3c23"/><rect x="7" y="17" width="34" height="23" rx="3" fill="#ef5b36"/><path d="M31 23h10v10H31a5 5 0 0 1 0-10Z" fill="#d94b2e"/><circle cx="34" cy="28" r="2" fill="#fff"/></svg></span> : null }

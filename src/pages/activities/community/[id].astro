@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+export async function getStaticPaths() {
+  const organizers = await getCollection('organizers', ({data}) => data.locale === 'tr' && (!data.draft || import.meta.env.DEV));
+  const activities = await getCollection('activities', ({data}) => data.locale === 'tr' && (!data.draft || import.meta.env.DEV));
+  return organizers.map(organizer => ({ params: { id: organizer.id }, props: { organizer, events: activities.filter(event => event.data.organizerRef?.id === organizer.id).sort((a,b)=>(b.data.date?.getTime()??0)-(a.data.date?.getTime()??0) || a.data.title.localeCompare(b.data.title,'tr')) } }));
+}
+const {organizer,events}=Astro.props;
+---
+<BaseLayout title={`${organizer.data.title} topluluğu`} description={organizer.data.summary}><div class="wrap detail"><a class="back" href="/activities/">← Tüm etkinlikler</a><p class="kicker">ETKİNLİKLER / TOPLULUK</p><h1>{organizer.data.title}<span class="serif-dot">.</span></h1><p class="detail-lede">{organizer.data.summary}</p><div class="community-links">{organizer.data.links.map(link=><a href={link.url}>{link.label} ↗</a>)}</div><section class="section"><div class="section-heading"><div><p class="kicker">TOPLULUK ETKİNLİKLERİ</p><h2>Etkinlikler</h2></div><p>Bu toplulukla ilişkili etkinlikler; her biri ayrı bir hikâye.</p></div>{events.length > 0 ? <div class="event-list">{events.map((event)=><a href={`/activities/${event.id}/`} class="event-row"><div><p class="kicker">{event.data.role || 'ETKİNLİK'}</p><h3>{event.data.title}</h3><p>{event.data.summary}</p></div><span class="event-date">{event.data.date ? event.data.date.toLocaleDateString('tr-TR',{dateStyle:'long',timeZone:'UTC'}) : 'Tarih eklenecek'} ↗</span></a>)}</div> : <p class="empty">Henüz bir etkinlik eklenmedi.</p>}</section></div></BaseLayout>

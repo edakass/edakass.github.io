@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Gallery from '../../../components/Gallery.astro';
+import {getCollection,render} from 'astro:content';
+export async function getStaticPaths(){const all=await getCollection('travel',({data})=>data.locale==='tr' && (!data.draft||import.meta.env.DEV));return all.filter(e=>e.data.kind==='city'&&e.data.city).map(entry=>({params:{country:entry.data.country,city:entry.data.city},props:{entry}}));}
+const {entry}=Astro.props;const d=entry.data;const {Content}=await render(entry);const posts=await getCollection('journal',({id,data})=>d.related.includes(`journal:${id}`)&&(!data.draft||import.meta.env.DEV));
+const images = d.city === 'kielce' ? await (await import('../../../data/kielce-images')).kielceImages() : {};
+const gallery = d.gallery.map(photo => ({...photo, src: images[photo.src] ?? photo.src}));
+---
+<BaseLayout title={d.title} description={d.summary}><article class="wrap detail"><a class="back" href={`/travel/${d.country}/`}>← Ülke sayfası</a><p class="kicker">SEYAHAT / ŞEHİR</p><h1>{d.title}</h1><p class="detail-lede">{d.summary}</p>{d.cover && <figure class="cover-image"><img src={d.cover.src} alt={d.cover.alt}/>{d.cover.caption && <figcaption>{d.cover.caption}</figcaption>}</figure>}<div class="article-grid"><div class="prose"><Content />{d.visitDate && <p>Ziyaret: {d.visitDate.toLocaleDateString('tr-TR',{dateStyle:'long',timeZone:'UTC'})}</p>}{d.experiences && <section><h2>Deneyimlerim</h2><p class="preserve">{d.experiences}</p></section>}{d.observations && <section><h2>Gözlemlerim</h2><p class="preserve">{d.observations}</p></section>}{d.places.length>0 && <section><h2>Gezdiğim yerler</h2><ul>{d.places.map(p=><li>{p}</li>)}</ul></section>}{posts.length>0 && <section><h2>İlgili yazılar</h2>{posts.map(p=><p><a href={p.data.externalUrl||`/journal/${p.id}/`}>{p.data.title} ↗</a></p>)}</section>}</div></div><div class="kielce-gallery"><Gallery photos={gallery} title="Kielce ve Erasmus anılarım"/></div>{d.albums.filter(album=>album.photos.length>0).map(album=><Gallery photos={album.photos} title={album.title}/>)}</article></BaseLayout>

@@ -1,0 +1,19 @@
+---
+import { optimizedPhoto } from '../../../data/optimized-photo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Gallery from '../../../components/Gallery.astro';
+import DetailIntro from '../../../components/DetailIntro.astro';
+import {getEntry} from 'astro:content';
+export async function getStaticPaths() {
+  const entries = await Promise.all(['t3-deneyap', 'tubitak-mta-2026'].map(id => getEntry('additional', id)));
+  return entries.flatMap(entry => entry && (!entry.data.draft || import.meta.env.DEV) ? [{params:{id:entry.id}, props:{entry}}] : []);
+}
+const {entry} = Astro.props;
+const isTubitak = entry.id === 'tubitak-mta-2026';
+const certificate = isTubitak ? await optimizedPhoto((await import('../../../assets-web/additional/tubitak/tesekkur-belgesi.webp')).default) : undefined;
+const photos: Record<string, string> = !isTubitak ? {'IMG_1020.jpg': await optimizedPhoto((await import('../../../assets-web/additional/t3/IMG_1020.webp')).default), 'IMG_1016.jpg': await optimizedPhoto((await import('../../../assets-web/additional/t3/IMG_1016.webp')).default)} : {};
+const gallery = entry.data.gallery.map(photo => ({...photo, src: photos[photo.src] ?? photo.src}));
+---
+<BaseLayout title={entry.data.titleEn || entry.data.title} description={entry.data.summaryEn || ''} lang="en"><article class:list={["wrap", "detail", {"tubitak-experience": isTubitak}]}><DetailIntro title={isTubitak ? (entry.data.titleEn || entry.data.title) : "DENEYAP Practical Exam"} summary={entry.data.summaryEn} items={[{label:'Role',value:isTubitak ? 'Workshop Instructor' : 'Jury Member',icon:'role'},{label:'Organization',value:isTubitak ? 'TÜBİTAK' : 'DENEYAP Technology Workshops / T3 Foundation',icon:'organization'},{label:'Location',value:isTubitak ? 'Samsun University National Technology Workshop, Samsun' : entry.data.location,icon:'location'},{label:'Date',value:entry.data.date?.toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'}),icon:'date'}]}/>
+{isTubitak && <div class="article-grid"><div class="prose">{entry.data.linkedinActivityId && <section class="linkedin-post experience-linkedin-post"><iframe src={`https://www.linkedin.com/embed/feed/update/urn:li:${entry.data.linkedinPostType}:${entry.data.linkedinActivityId}`} title="TÜBİTAK LinkedIn post" loading="lazy" allowfullscreen></iframe></section>}{entry.data.documents.length>0 && <section class="experience-documents"><h2>Certificate</h2>{certificate && <figure class="certificate-image"><a href={certificate}><img src={certificate} alt="TÜBİTAK certificate of appreciation" loading="lazy"/></a></figure>}{entry.data.documents.map(doc=><p><a href={doc.url}>View the certificate ↗</a></p>)}</section>}</div></div>}
+<Gallery photos={gallery} title="Gallery" lang="en"/></article></BaseLayout>

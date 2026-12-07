@@ -1,0 +1,13 @@
+---
+interface Info { label: string; value?: string; icon: 'role' | 'organization' | 'location' | 'date' }
+interface Props { title: string; summary?: string; items: Info[] }
+const { title, summary, items } = Astro.props;
+const paths = {
+  role: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0',
+  organization: 'm3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
+  location: 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0ZM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  date: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18',
+};
+const visible = items.filter(item => item.value);
+---
+<header class="detail-intro"><div class="detail-intro-text"><h1>{title}</h1>{summary && summary.split(/\n\s*\n/).map(paragraph => <p class="detail-intro-summary">{paragraph}</p>)}</div>{visible.length > 0 && <dl class="detail-info">{visible.map(item=><div class="detail-info-row"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[item.icon]}/></svg><span>{item.label}</span></dt><dd>{item.value}</dd></div>)}</dl>}</header>

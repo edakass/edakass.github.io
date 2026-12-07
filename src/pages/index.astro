@@ -1,0 +1,27 @@
+---
+import HomeSectionHeading from '../components/HomeSectionHeading.astro';
+import HomeAppStores from '../components/HomeAppStores.astro';
+import ProjectIcon from '../components/ProjectIcon.astro';
+import WebsiteIcon from '../components/WebsiteIcon.astro';
+import GitHubIcon from '../components/GitHubIcon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { experience, education } from '../data/profile';
+const devnot = (await getCollection('additional', ({id,data}) => id === 'devnot-event-organization-member' && (!data.draft || import.meta.env.DEV)))[0];
+const hasTubitak = (await getCollection('additional', ({id,data}) => id === 'tubitak-mta-2026' && (!data.draft || import.meta.env.DEV))).length > 0;
+const hasT3 = (await getCollection('additional', ({id,data}) => id === 't3-deneyap' && (!data.draft || import.meta.env.DEV))).length > 0;
+const projects = (await getCollection('projects', ({data}) => data.locale === 'tr' && data.featured && (!data.draft || import.meta.env.DEV))).sort((a,b)=>['hopeful-side','tasvir-ai-studio','digital-wallet'].indexOf(a.id)-['hopeful-side','tasvir-ai-studio','digital-wallet'].indexOf(b.id)).slice(0,3);
+---
+<BaseLayout title="Ana Sayfa" description="Eda Kaş: yazılım, deneyim, eğitim ve projeler." compact={true}>
+<div class="home-wrap">
+  <section class="home-intro" aria-labelledby="hello-title">
+    <div class="home-intro-copy"><h1 id="hello-title">Merhaba, ben Eda.</h1><p class="home-role">Bilgisayar Mühendisi</p><p class="home-bio">Arka uç servisleri ve web uygulamaları geliştiriyor, yeni teknolojileri öğrenmeye devam ediyorum.</p><SocialLinks /></div>
+    <img class="home-photo" src="/assets/social/eda-2021.webp" alt="Eda Kaş portresi" width="3468" height="4624"/>
+  </section>
+  <section class="home-section" aria-labelledby="experience-title"><HomeSectionHeading id="experience-title" title="Profesyonel deneyim" icon="work"/><div class="profile-list home-timeline">{experience.map(item=><article class="profile-entry timeline-entry"><div><h3>{item.role}</h3><p class="profile-organization">{item.company}</p><p class="experience-location">{item.location}</p><p class="profile-date">{item.dates}</p></div></article>)}</div></section>
+  <section class="home-section" aria-labelledby="additional-title"><HomeSectionHeading id="additional-title" title="Ek deneyimler" icon="extra"/><div class="profile-list home-timeline home-additional"><article class="profile-entry timeline-entry"><h3>Jüri Üyesi · DENEYAP Teknoloji Atölyeleri / T3 Vakfı</h3><p>{hasT3 ? <a class="inline-link" href="/experience/t3-deneyap/">DENEYAP Türkiye Uygulama Sınavı</a> : "DENEYAP Türkiye Uygulama Sınavı"}</p><p>Samsun, Türkiye</p><p class="profile-date">20 Eylül 2026</p></article><article class="profile-entry timeline-entry"><h3>Eğitmen · TÜBİTAK</h3><p>{hasTubitak ? <a class="inline-link" href="/experience/tubitak-mta-2026/">Millî Teknoloji Atölyesi Lise Yaz Okulu</a> : "Millî Teknoloji Atölyesi Lise Yaz Okulu"}</p><p>Samsun, Türkiye</p><p class="profile-date">30 Temmuz 2026</p></article>{devnot && <article class="profile-entry timeline-entry"><h3>Devnot · Organizasyon Ekibi Üyesi</h3><p><a class="inline-link" href="/experience/devnot-event-organization-member/">Devnot Etkinlikleri</a></p><p>İstanbul, Türkiye</p><p class="profile-date">2024–2025</p></article>}</div></section>
+  <section class="home-section" aria-labelledby="education-title"><HomeSectionHeading id="education-title" title="Eğitim" icon="education"/><div class="profile-list home-education-list">{education.map(item=><article class="profile-entry education-entry"><div><h3>{item.institution}</h3><p class="profile-organization">{item.program}</p><p class="education-location">{item.location}</p><p class="profile-date">{item.dates}</p></div></article>)}</div></section>
+
+  {projects.length > 0 && <section class="home-section" aria-labelledby="projects-title"><HomeSectionHeading id="projects-title" title="Bazı projelerim" icon="projects"/><div class="profile-list">{projects.map(project=><article class="profile-entry project-entry"><a class="project-icon-link" href={['digital-wallet', 'tasvir-ai-studio', 'hopeful-side'].includes(project.id) ? project.data.links[0].url : `/projects/${project.id}/`} aria-label={`${project.data.title} bağlantısı`}><ProjectIcon id={project.id}/></a><div><h3><a href={['digital-wallet', 'tasvir-ai-studio', 'hopeful-side'].includes(project.id) ? project.data.links[0].url : `/projects/${project.id}/`}>{project.data.title}{['digital-wallet', 'tasvir-ai-studio'].includes(project.id) && <GitHubIcon />}{project.id === 'hopeful-side' && <WebsiteIcon />}</a></h3>{project.id === "hopeful-side" && <HomeAppStores/>}{!['digital-wallet', 'tasvir-ai-studio', 'hopeful-side'].includes(project.id) && <a class="home-project-link" href={`/projects/${project.id}/`}>Projeyi incele →</a>}</div></article>)}</div></section>}
+</div></BaseLayout>

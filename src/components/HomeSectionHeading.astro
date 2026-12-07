@@ -1,0 +1,6 @@
+---
+interface Props { id: string; title: string; icon: 'work' | 'extra' | 'education' | 'projects' }
+const { id, title } = Astro.props;
+
+---
+<div class="home-section-heading home-section-heading--styled"><h2 id={id}>{title}</h2><span aria-hidden="true"></span></div>

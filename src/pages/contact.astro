@@ -1,0 +1,6 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {contactLinks} from '../data/site';
+const email='eda.kas60@gmail.com';
+---
+<BaseLayout title="İletişim" description="Eda Kaş ile iletişim ve sosyal medya bağlantıları."><div class="wrap detail contact-page"><h1>İletişim</h1><p class="detail-lede">Projeler, iş fırsatları, teknoloji veya ortak ilgi alanlarımız hakkında benimle iletişime geçebilirsiniz.</p><div class="contact-list">{contactLinks.map(link=><div class="contact-row"><div><h2>{link.label}</h2><p>{link.value}</p></div><a href={link.href}>{link.action} ↗</a></div>)}<div class="contact-row"><div><h2>E-posta</h2><p>{email}</p></div><div class="contact-actions"><button type="button" id="copy-email" data-email={email}>Kopyala</button><a href={`mailto:${email}`}>E-posta gönder ↗</a><span id="copy-status" role="status" aria-live="polite"></span></div></div></div></div><script>const button=document.querySelector<HTMLButtonElement>('#copy-email');const status=document.querySelector<HTMLElement>('#copy-status');button?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.email||'');if(status)status.textContent='E-posta adresi kopyalandı.'}catch{if(status)status.textContent='Kopyalanamadı; adresi seçip kopyalayabilirsiniz.'}});</script></BaseLayout>
